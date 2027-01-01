@@ -5,26 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>《小燕子》· 动态乐谱</title>
 <style>
-  :root{--paper:#f5f1e9;--card:#fffdf8;--ink:#211f1c;--muted:#6d655b;--line:#e2d9c9;--accent:#9d3c22}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.75}
-  .wrap{max-width:960px;margin:0 auto;padding:40px 18px 70px}
-  h1{font-size:26px;margin:0 0 6px}
-  .sub{margin:0 0 20px;color:var(--muted);font-size:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
-  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
-  button{font-family:inherit;font-size:13px;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--muted);margin-right:4px}
-  button:hover{border-color:var(--accent);color:var(--accent)}
-  button.on{border-color:var(--accent);color:var(--accent);background:#f3e6df}
-  label{font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
-  label input{accent-color:var(--accent);vertical-align:-2px;margin-right:3px}
-  .stage{position:relative;height:320px;border:1px solid var(--line);border-radius:6px;background:#fffefb;overflow:hidden;transition:height .2s}
+  body{margin:0;background:#f5f1e9;color:#211f1c;line-height:1.7;
+       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:36px 18px 60px}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{margin:0 0 18px;color:#6d655b;font-size:14px}
+  .card{background:#fffdf8;border:1px solid #e2d9c9;border-radius:8px;padding:14px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:10px}
+  button{font:inherit;font-size:13px;cursor:pointer;background:transparent;
+         border:1px solid #e2d9c9;border-radius:999px;padding:5px 12px;color:#6d655b;margin-right:4px}
+  button.on{border-color:#9d3c22;color:#9d3c22;background:#f3e6df}
+  .stage{position:relative;height:320px;border:1px solid #e2d9c9;border-radius:6px;
+         background:#fffefb;overflow:hidden}
   .stage.short{height:200px}
-  midi-visualizer{position:absolute;inset:0;opacity:0;transition:opacity .2s;overflow:auto}
+  midi-visualizer{position:absolute;inset:0;opacity:0;overflow:auto}
   midi-visualizer.on{opacity:1;z-index:2}
   #viz-staff{padding:10px;display:flex;align-items:center;justify-content:center}
   midi-player{display:block;width:100%;margin-top:10px}
-  .meta{font-size:12.5px;color:var(--muted);margin:10px 2px 0}
+  .meta{font-size:12.5px;color:#6d655b;margin:8px 2px 0}
 </style>
 </head>
 <body>
@@ -35,14 +33,13 @@
   <div class="card">
     <div class="bar">
       <div>
-        <button class="on" data-view="viz-staff" type="button">五线谱</button>
-        <button data-view="viz-roll" type="button">钢琴卷帘</button>
-        <button data-view="viz-waterfall" type="button">瀑布</button>
+        <button class="on" data-view="viz-staff">五线谱</button>
+        <button data-view="viz-roll">钢琴卷帘</button>
+        <button data-view="viz-waterfall">瀑布</button>
       </div>
       <div>
-        <button class="on" data-demo="melody" type="button">只看旋律</button>
-        <button data-demo="trio" type="button">全声部</button>
-        <label><input type="checkbox" id="loop"> 循环</label>
+        <button class="on" data-demo="melody">只看旋律</button>
+        <button data-demo="trio">全声部</button>
       </div>
     </div>
 
@@ -59,7 +56,6 @@
 
 <script>
 window.__bootMidi = function(){
-(function(){
   var DEMOS = {
     melody: {
       url: "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OFXLbeyP2on20YxeDoTcdzLwnfd",
@@ -72,7 +68,6 @@ window.__bootMidi = function(){
       name: "《小燕子》· 全声部（6 轨编曲）"
     }
   };
-
   var player = document.getElementById('player');
   var stage  = document.getElementById('stage');
   var meta   = document.getElementById('meta');
@@ -90,7 +85,7 @@ window.__bootMidi = function(){
     stage.classList.toggle('short', id === 'viz-staff');
   }
 
-  function loadDemo(key){
+  function load(key){
     var d = DEMOS[key];
     meta.textContent = '载入中…';
     try { player.stop(); } catch(e){}
@@ -119,14 +114,13 @@ window.__bootMidi = function(){
     b.addEventListener('click', function(){ setView(b.getAttribute('data-view')); });
   });
   [].forEach.call(document.querySelectorAll('[data-demo]'), function(b){
-    b.addEventListener('click', function(){ loadDemo(b.getAttribute('data-demo')); });
+    b.addEventListener('click', function(){ load(b.getAttribute('data-demo')); });
   });
-  document.getElementById('loop').addEventListener('change', function(){ player.loop = this.checked; });
 
-  loadDemo('melody');
-})();
+  load('melody');
 };
 </script>
+
 <script>
 (function(){
   var SOURCES = [
@@ -136,8 +130,7 @@ window.__bootMidi = function(){
   ];
   var i = 0;
   function giveUp(){
-    var m = document.getElementById('nowMeta') || document.getElementById('meta');
-    if (m) m.textContent = '播放脚本没加载出来，换个网络或刷新再试';
+    document.getElementById('meta').textContent = '播放脚本没加载出来，换个网络或刷新再试';
   }
   function next(){
     if (i >= SOURCES.length) { giveUp(); return; }
