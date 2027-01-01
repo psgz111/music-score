@@ -57,8 +57,8 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/html-midi-player@1.6.0/dist/midi-player.min.js"></script>
 <script>
+window.__bootMidi = function(){
 (function(){
   var DEMOS = {
     melody: {
@@ -124,6 +124,34 @@
   document.getElementById('loop').addEventListener('change', function(){ player.loop = this.checked; });
 
   loadDemo('melody');
+})();
+};
+</script>
+<script>
+(function(){
+  var SOURCES = [
+    "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OFA6byXS5ozNN8xdQ9ecAMb3nRh",
+    "https://fastly.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/html-midi-player@1.6.0/dist/midi-player.min.js",
+    "https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/html-midi-player@1.6.0/dist/midi-player.min.js"
+  ];
+  var i = 0;
+  function giveUp(){
+    var m = document.getElementById('nowMeta') || document.getElementById('meta');
+    if (m) m.textContent = '播放脚本没加载出来，换个网络或刷新再试';
+  }
+  function next(){
+    if (i >= SOURCES.length) { giveUp(); return; }
+    var s = document.createElement('script');
+    s.src = SOURCES[i++];
+    s.onload = function(){
+      if (window.customElements && customElements.get('midi-player')) {
+        if (window.__bootMidi) window.__bootMidi();
+      } else { next(); }
+    };
+    s.onerror = function(){ next(); };
+    document.head.appendChild(s);
+  }
+  next();
 })();
 </script>
 </body>
