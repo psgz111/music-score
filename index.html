@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《小燕子》· 动态乐谱</title>
+<style>
+  :root{--paper:#f5f1e9;--card:#fffdf8;--ink:#211f1c;--muted:#6d655b;--line:#e2d9c9;--accent:#9d3c22}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.75}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 18px 70px}
+  h1{font-size:26px;margin:0 0 6px}
+  .sub{margin:0 0 20px;color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  button{font-family:inherit;font-size:13px;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--muted);margin-right:4px}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  button.on{border-color:var(--accent);color:var(--accent);background:#f3e6df}
+  label{font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+  label input{accent-color:var(--accent);vertical-align:-2px;margin-right:3px}
+  .stage{position:relative;height:320px;border:1px solid var(--line);border-radius:6px;background:#fffefb;overflow:hidden;transition:height .2s}
+  .stage.short{height:200px}
+  midi-visualizer{position:absolute;inset:0;opacity:0;transition:opacity .2s;overflow:auto}
+  midi-visualizer.on{opacity:1;z-index:2}
+  #viz-staff{padding:10px;display:flex;align-items:center;justify-content:center}
+  midi-player{display:block;width:100%;margin-top:10px}
+  .meta{font-size:12.5px;color:var(--muted);margin:10px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>《小燕子》· 动态乐谱</h1>
+  <p class="sub">点播放，音符会跟着亮。讲旋律看五线谱，查配器看钢琴卷帘。</p>
+
+  <div class="card">
+    <div class="bar">
+      <div>
+        <button class="on" data-view="viz-staff" type="button">五线谱</button>
+        <button data-view="viz-roll" type="button">钢琴卷帘</button>
+        <button data-view="viz-waterfall" type="button">瀑布</button>
+      </div>
+      <div>
+        <button class="on" data-demo="melody" type="button">只看旋律</button>
+        <button data-demo="trio" type="button">全声部</button>
+        <label><input type="checkbox" id="loop"> 循环</label>
+      </div>
+    </div>
+
+    <div class="stage short" id="stage">
+      <midi-visualizer id="viz-staff" class="on" type="staff"></midi-visualizer>
+      <midi-visualizer id="viz-roll" type="piano-roll"></midi-visualizer>
+      <midi-visualizer id="viz-waterfall" type="waterfall"></midi-visualizer>
+    </div>
+
+    <p class="meta" id="meta">载入中…</p>
+    <midi-player id="player" visualizer="#viz-staff, #viz-roll, #viz-waterfall"></midi-player>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/html-midi-player@1.6.0/dist/midi-player.min.js"></script>
+<script>
+(function(){
+  var DEMOS = {
+    melody: {
+      url: "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OOytbDbMMoO01rx3lQzcrXbgn0c",
+      view: "viz-staff",
+      name: "《小燕子》· 旋律（口琴 + 双簧管）"
+    },
+    trio: {
+      url: "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OVbqbmOtSoPH9oxenZtctJMGnwf",
+      view: "viz-roll",
+      name: "《小燕子》· 全声部（6 轨编曲）"
+    }
+  };
+
+  var player = document.getElementById('player');
+  var stage  = document.getElementById('stage');
+  var meta   = document.getElementById('meta');
+  var vizs   = [].slice.call(document.querySelectorAll('midi-visualizer'));
+
+  vizs.forEach(function(v){
+    if (v.id !== 'viz-staff') v.config = { noteHeight: 5, pixelsPerTimeStep: 46, minPitch: 36, maxPitch: 90 };
+  });
+
+  function setView(id){
+    [].forEach.call(document.querySelectorAll('[data-view]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-view') === id);
+    });
+    vizs.forEach(function(v){ v.classList.toggle('on', v.id === id); });
+    stage.classList.toggle('short', id === 'viz-staff');
+  }
+
+  function loadDemo(key){
+    var d = DEMOS[key];
+    meta.textContent = '载入中…';
+    try { player.stop(); } catch(e){}
+    [].forEach.call(document.querySelectorAll('[data-demo]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-demo') === key);
+    });
+    setView(d.view);
+
+    function apply(ns){
+      player.noteSequence = ns;
+      vizs.forEach(function(v){ v.noteSequence = ns; });
+      meta.textContent = d.name + ' · ' + Math.round(ns.totalTime || 0) + ' 秒 · ' +
+                         (ns.notes ? ns.notes.length : 0) + ' 个音符';
+    }
+
+    if (window.core && core.urlToNoteSequence) {
+      core.urlToNoteSequence(d.url).then(apply).catch(function(){
+        player.src = d.url; vizs.forEach(function(v){ v.src = d.url; }); meta.textContent = d.name;
+      });
+    } else {
+      player.src = d.url; vizs.forEach(function(v){ v.src = d.url; }); meta.textContent = d.name;
+    }
+  }
+
+  [].forEach.call(document.querySelectorAll('[data-view]'), function(b){
+    b.addEventListener('click', function(){ setView(b.getAttribute('data-view')); });
+  });
+  [].forEach.call(document.querySelectorAll('[data-demo]'), function(b){
+    b.addEventListener('click', function(){ loadDemo(b.getAttribute('data-demo')); });
+  });
+  document.getElementById('loop').addEventListener('change', function(){ player.loop = this.checked; });
+
+  loadDemo('melody');
+})();
+</script>
+</body>
+</html>
