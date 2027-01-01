@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《天空之城》· 动态乐谱</title>
+<style>
+  body{margin:0;background:#f5f1e9;color:#211f1c;line-height:1.7;
+       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:36px 18px 56px}
+  h1{font-size:24px;margin:0 0 4px}
+  h1 em{color:#9d3c22;font-style:normal}
+  .sub{margin:0 0 18px;color:#6d655b;font-size:14px}
+  .card{background:#fffdf8;border:1px solid #e2d9c9;border-radius:8px;padding:14px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:10px}
+  button{font:inherit;font-size:13px;cursor:pointer;background:transparent;
+         border:1px solid #e2d9c9;border-radius:999px;padding:5px 12px;color:#6d655b;margin-right:4px}
+  button.on{border-color:#9d3c22;color:#9d3c22;background:#f3e6df}
+  .segs{margin:-2px 0 10px}
+  .segs .lab{font-size:12px;color:#9a9184;margin-right:8px}
+  .segs button{padding:3px 10px;font-size:12.5px}
+  label.ck{font-size:13px;color:#6d655b;display:inline-flex;align-items:center;gap:6px;margin-right:6px}
+  .stage{position:relative;height:320px;border:1px solid #e2d9c9;border-radius:6px;
+         background:#fffefb;overflow:hidden}
+  .stage.short{height:200px}
+  .stage.zoom{height:250px}
+  .stage.zoom #viz-staff .staff-visualizer{transform:scale(1.75);transform-origin:center center}
+  midi-visualizer{position:absolute;inset:0;opacity:0;overflow:auto}
+  midi-visualizer.on{opacity:1;z-index:2}
+  #viz-staff{padding:10px;display:flex;align-items:center;justify-content:center}
+  midi-player{display:block;width:100%;margin-top:10px}
+  .meta{font-size:12.5px;color:#6d655b;margin:8px 2px 0}
+  .lyric{margin-top:12px;border-top:1px dashed #e2d9c9;padding-top:10px}
+  .lyr{font-size:15px;color:#b3a999;margin:2px 0;padding:2px 8px;border-radius:6px}
+  .lyr.now{color:#211f1c;background:#f6ece5;font-weight:600}
+  footer{margin-top:26px;font-size:12px;color:#9a9184;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>《天空之城》· <em>动态乐谱</em></h1>
+  <p class="sub">1=G · 4/4 · ♩=80　前奏 + 24 小节主旋律。点播放，音符跟着亮。</p>
+
+  <div class="card">
+    <div class="bar">
+      <div>
+        <button class="on" data-view="viz-staff">五线谱</button>
+        <button data-view="viz-roll">钢琴卷帘</button>
+        <button data-view="viz-waterfall">瀑布</button>
+      </div>
+      <div>
+        <label class="ck"><input type="checkbox" id="loop"> 循环</label>
+        <button id="openfile">打开本地 MIDI</button>
+      </div>
+    </div>
+
+    <div class="segs" id="segs">
+      <span class="lab">分段看谱</span>
+      <button class="on" data-seg="all">全曲</button>
+      <button data-seg="0">前奏</button>
+      <button data-seg="1">主歌①</button>
+      <button data-seg="2">主歌②</button>
+      <button data-seg="3">副歌①</button>
+      <button data-seg="4">副歌②</button>
+      <button data-seg="5">副歌③</button>
+      <button data-seg="6">副歌④</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <midi-visualizer id="viz-staff" class="on" type="staff"></midi-visualizer>
+      <midi-visualizer id="viz-roll" type="piano-roll"></midi-visualizer>
+      <midi-visualizer id="viz-waterfall" type="waterfall"></midi-visualizer>
+    </div>
+
+    <midi-player id="player" visualizer="#viz-staff, #viz-roll, #viz-waterfall"></midi-player>
+    <p class="meta" id="meta">载入中…</p>
+
+    <div class="lyric">
+      <div class="lyr" data-b0="0" data-b1="20">（前奏 · 六小节）</div>
+      <div class="lyr" data-b0="20" data-b1="21">传说</div>
+      <div class="lyr" data-b0="21" data-b1="37">在那天空上，在天际的远方；</div>
+      <div class="lyr" data-b0="37" data-b1="53">有座美丽的村庄，隐隐的漂浮云中央。</div>
+      <div class="lyr" data-b0="53" data-b1="69">谁愿伴我找真相，还有找到它方向；</div>
+      <div class="lyr" data-b0="69" data-b1="85">愿能有日向天空飞往，尽力找到它方向。</div>
+      <div class="lyr" data-b0="85" data-b1="101">探访天际的家乡，云层里是我家乡；</div>
+      <div class="lyr" data-b0="101" data-b1="118">寻觅着快乐温馨的土壤，心中的理想！</div>
+    </div>
+  </div>
+
+  <footer>原曲：久石让《君をのせて》／编配：朱洪／谱面：暖儿制谱　·　教学用途</footer>
+</div>
+
+<script>
+window.__bootMidi = function(){
+  var URL_MAIN = "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Wuz7brwNvoLvtpxVuGXcn0zZnTe";
+  var SPB = 60 / 80;
+  var SEGS = {
+    '0':{a:0,b:21,name:'前奏（6 小节）'},
+    '1':{a:21,b:37,name:'主歌① 在那天空上（1–4 小节）'},
+    '2':{a:37,b:53,name:'主歌② 有座美丽的村庄（5–8 小节）'},
+    '3':{a:53,b:69,name:'副歌① 谁愿伴我找真相（9–12 小节）'},
+    '4':{a:69,b:85,name:'副歌② 愿能有日向天空飞往（13–16 小节）'},
+    '5':{a:85,b:101,name:'副歌③ 探访天际的家乡（17–20 小节）'},
+    '6':{a:101,b:118,name:'副歌④ 寻觅着快乐温馨的土壤（21–24 小节）'},
+    'all':{a:0,b:118,name:'全曲'}
+  };
+  var player=document.getElementById('player'), stage=document.getElementById('stage'),
+      meta=document.getElementById('meta'),
+      vizs=[].slice.call(document.querySelectorAll('midi-visualizer')),
+      lyrs=[].slice.call(document.querySelectorAll('.lyr'));
+  var fullNS=null, segStart=0;
+
+  vizs.forEach(function(v){
+    if(v.id!=='viz-staff') v.config={noteHeight:6,pixelsPerTimeStep:60,minPitch:48,maxPitch:88};
+  });
+
+  function setView(id){
+    [].forEach.call(document.querySelectorAll('[data-view]'),function(b){
+      b.classList.toggle('on', b.getAttribute('data-view')===id);
+    });
+    vizs.forEach(function(v){ v.classList.toggle('on', v.id===id); });
+    stage.classList.toggle('short', id==='viz-staff');
+  }
+  [].forEach.call(document.querySelectorAll('[data-view]'),function(b){
+    b.addEventListener('click',function(){ setView(b.getAttribute('data-view')); });
+  });
+
+  function slice(ns,a,b){
+    var t0=a*SPB, t1=b*SPB;
+    var notes=(ns.notes||[]).filter(function(n){return n.startTime>=t0-1e-6 && n.startTime<t1-1e-6;})
+      .map(function(n){
+        var c={}; for(var k in n) c[k]=n[k];
+        c.startTime=n.startTime-t0; c.endTime=Math.min(n.endTime,t1)-t0; return c;
+      });
+    return {notes:notes,totalTime:t1-t0};
+  }
+
+  function show(key){
+    if(!fullNS) return;
+    var g=SEGS[key]||SEGS.all;
+    var seq=(g.a===0&&g.b>=118)?fullNS:slice(fullNS,g.a,g.b);
+    segStart=g.a;
+    try{ player.stop(); }catch(e){}
+    player.noteSequence=seq;
+    vizs.forEach(function(v){ v.noteSequence=seq; });
+    [].forEach.call(document.querySelectorAll('[data-seg]'),function(b){
+      b.classList.toggle('on', b.getAttribute('data-seg')===key);
+    });
+    meta.textContent='《天空之城》· '+g.name+' · '+Math.round(seq.totalTime)+' 秒 · '+seq.notes.length+' 个音符';
+  }
+  [].forEach.call(document.querySelectorAll('[data-seg]'),function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-seg');
+      show(k);
+      stage.classList.toggle('zoom', k!=='all');
+      setView('viz-staff');
+    });
+  });
+
+  function load(url){
+    if(window.core && core.urlToNoteSequence){
+      core.urlToNoteSequence(url).then(function(ns){
+        fullNS=ns; show('all'); setView('viz-staff');
+      }).catch(function(){
+        player.src=url; vizs.forEach(function(v){ v.src=url; });
+      });
+    } else {
+      player.src=url; vizs.forEach(function(v){ v.src=url; });
+    }
+  }
+
+  var last=-1;
+  (function tick(){
+    var t=segStart+(player.currentTime||0)/SPB, i=-1;
+    for(var j=0;j<lyrs.length;j++){
+      var a=+lyrs[j].getAttribute('data-b0'), b=+lyrs[j].getAttribute('data-b1');
+      if(t>=a&&t<b){ i=j; break; }
+    }
+    if(i!==last){ last=i; lyrs.forEach(function(el,k){ el.classList.toggle('now',k===i); }); }
+    requestAnimationFrame(tick);
+  })();
+
+  document.getElementById('loop').addEventListener('change',function(e){ player.loop=e.target.checked; });
+  document.getElementById('openfile').addEventListener('click',function(){
+    var inp=document.createElement('input');
+    inp.type='file'; inp.accept='.mid,.midi,audio/midi';
+    inp.onchange=function(){
+      var f=inp.files[0]; if(!f) return;
+      var u=URL.createObjectURL(f);
+      try{ player.stop(); }catch(e){}
+      fullNS=null; segStart=0;
+      player.src=u; vizs.forEach(function(v){ v.src=u; });
+      meta.textContent='本地文件：'+f.name;
+    };
+    inp.click();
+  });
+
+  load(URL_MAIN);
+};
+</script>
+
+<script>
+(function(){
+  var SOURCES=[
+    "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OFA6byXS5ozNN8xdQ9ecAMb3nRh",
+    "https://fastly.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/html-midi-player@1.6.0/dist/midi-player.min.js",
+    "https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/html-midi-player@1.6.0/dist/midi-player.min.js"
+  ];
+  var i=0;
+  function next(){
+    if(i>=SOURCES.length){ document.getElementById('meta').textContent='播放脚本没加载出来，刷新或换网络再试'; return; }
+    var s=document.createElement('script');
+    s.src=SOURCES[i++];
+    s.onload=function(){
+      if(window.customElements && customElements.get('midi-player')){ if(window.__bootMidi) window.__bootMidi(); }
+      else next();
+    };
+    s.onerror=function(){ next(); };
+    document.head.appendChild(s);
+  }
+  next();
+})();
+</script>
+</body>
+</html>
